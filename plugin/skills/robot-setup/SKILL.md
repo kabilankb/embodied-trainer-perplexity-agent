@@ -70,6 +70,7 @@ When a step is blocked, say exactly which item blocks it and how to clear it; ne
 
 ## Rules
 
+- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", the user runs that command before anything else.
 - Do not ask which robot it is. Leave `robot` out of `setup_robot` and `robot_run`: the tools find the robot from the boards and motors. Ask only if a tool returns `need`.
 - Always show the exact LeRobot command from the result (`command`) in a code block, before asking for the code, so the user sees what will run and can run it themselves.
 - Never invent the task sentence, episode count or camera: ask the user. Offer an example only as an example.

@@ -43,6 +43,7 @@ wait, kill, halt, abort, freeze or no, call `stop_job` FIRST, before any other t
 
 ## Rules
 
+- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", the user runs that command before anything else.
 - Facts below come from LeRobot 0.7.1. Ports, ids, folders and run names come from tool results, never guesses.
 - Never say the arm moved, was calibrated, recorded or succeeded unless a tool result or the user says so.
 - If a tool returns `error`, show it word for word; for a hardware symptom call `robot_help`.

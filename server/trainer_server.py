@@ -865,19 +865,32 @@ def setup_robot(robot=None, follower_port=None, leader_port=None, robot_id=None,
 
     # ids and calibration
     cal = hw["calibration"]["files"]
-    def cal_for(cls, rid):
+    def bus_serial(port):
+        m = re.search(r"_([0-9A-Za-z]{6,})-if\d+$", port or "")
+        return m.group(1)[-8:].lower() if m else None
+    other_cals = []
+    def cal_for(cls, rid, port, role):
         files = [f for f in cal if f["class"] == cls]
         if rid:
             return next((f for f in files if f["id"] == rid), None), rid
+        ser = bus_serial(port)
+        if ser:
+            # A calibration belongs to one physical arm. Name it after this arm's own USB board, so a new
+            # arm never inherits another arm's calibration (that drove a new SO-101 into its stops).
+            rid = f"{key}_{role}_{ser}"
+            f = next((f for f in files if f["id"] == rid), None)
+            if not f:
+                other_cals.extend((role, x["id"]) for x in files)
+            return f, rid
         if files:
             f = sorted(files, key=lambda f: f["saved"])[-1]
             return f, f["id"]
         return None, None
-    fcal, rid = cal_for(r["calib"][0], robot_id)
+    fcal, rid = cal_for(r["calib"][0], robot_id, follower, "follower")
     rid = rid or f"my_{key}_follower"
     lid = None
     if r["leader"]:
-        lcal, lid = cal_for(r["calib"][1], leader_id)
+        lcal, lid = cal_for(r["calib"][1], leader_id, leader, "leader")
         lid = lid or f"my_{key}_leader"
     fport = follower or "<follower port>"
     lport = leader or "<leader port>"
@@ -897,8 +910,10 @@ def setup_robot(robot=None, follower_port=None, leader_port=None, robot_id=None,
     else:
       steps.append({"title": "Calibrate the follower arm", "status": "done" if fcal else "todo",
                   "command": "lerobot-calibrate " + " ".join(robot_cli(key, fport, rid, side=side)),
-                  "why": (f"calibration '{rid}' exists (saved {fcal['saved']}); redo it only if the arm was rebuilt or joints look offset" if fcal else
-                          "maps each motor's raw position to joint angles; the arm is moved BY HAND, torque is off"),
+                  "why": (f"calibration '{rid}' exists for this arm's own board (saved {fcal['saved']}); redo it only if the arm was rebuilt or joints look offset" if fcal else
+                          "maps each motor's raw position to joint angles; the arm is moved BY HAND, torque is off. "
+                          + (f"Saved calibrations of other arms ({', '.join(sorted({i for ro, i in other_cals if ro == 'follower'})[:6])}) are NOT used: a calibration from another arm "
+                             "makes the joints read wrong and the arm drives into its stops. If this IS one of those arms, tell me its id." if any(ro == 'follower' for ro, _ in other_cals) else "")),
                   "how": "Move the arm to the middle of its range, press Enter, then move every joint through its full range and press Enter."})
     if r["leader"] and not r.get("factory_calibrated"):
         steps.append({"title": "Calibrate the leader arm", "status": "done" if lcal else "todo",
@@ -1317,6 +1332,20 @@ def robot_status(name=None):
         out["log_tail"] = tail
         if err:
             out["help"] = help_notes(err)[:2]
+        if "CALIBRATION MISMATCH" in log:
+            # LeRobot refused a calibration file that does not match this arm (nothing was written to the motors).
+            args = re.findall(r"'(--(?:robot|teleop)\.(?:type|port|id|side)=[^']*)'", s.get("command", ""))
+            rob = [a for a in args if a.startswith("--robot.")]
+            tel = [a for a in args if a.startswith("--teleop.")]
+            which = "teleop" if re.search(r"CALIBRATION MISMATCH[^\n]*(leader|teleop)", log, re.I) else "robot"
+            out["do_first"] = [{"title": "Calibrate this arm", "status": "todo",
+                                "why": "the saved calibration does not match this arm (it belongs to another arm or the arm was rebuilt). "
+                                       "Running with it makes the joints read wrong and the arm drives into its stops. Nothing was written to the motors.",
+                                "how": "Run this in a terminal and follow its prompts (move the arm by hand), then ask again.",
+                                "command": "lerobot-calibrate " + " ".join(tel if which == "teleop" and tel else rob)}]
+        elif re.search(r"Failed to (sync read|disable torque).*(timed out|I/O error)", log) and log.count("Teleop loop") < 300:
+            out["warning"] = ("the motors stopped answering soon after the start. If the arm moved hard against its stops first, its calibration "
+                              "may be wrong for this arm: switch off its power, check it by hand, and recalibrate before trying again.")
     return out
 
 

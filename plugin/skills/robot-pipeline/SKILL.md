@@ -98,6 +98,7 @@ When a step is blocked, say exactly which item blocks it and how to clear it; ne
 
 ## Rules
 
+- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", the user runs that command before anything else.
 - If the user asks what they can say, for help, or for example prompts, show this list (no tool call needed):
   "My arm is connected. Set it up and tell me the next step." / "Show me the camera pictures." / "Do the first move with the leader arm." /
   "Record 20 episodes of: <task>." / "Check the dataset I just recorded." / "Train a policy on it." / "How is the training going?" /

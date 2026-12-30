@@ -171,6 +171,8 @@ Private datasets need `hf auth login` on the machine.
 
 ## Security
 
+- A saved calibration belongs to one physical arm: the agent names it after the arm's own USB board serial and never reuses another arm's file (on 2026-12-30 a new SO-101 given another arm's calibration read its joints wrong and drove into its stops; this is now blocked, and LeRobot on the GB10 refuses a calibration that does not match the motors).
+
 - The server listens on 127.0.0.1 and refuses requests with another Host header or any Origin header (a web page cannot reach it).
 - To train on another machine on your network, start that server with `TRAINER_HOST=0.0.0.0 TRAINER_TOKEN=<16+ random characters>` and give the MCP `TRAINER_URL` and the same `TRAINER_TOKEN`. Without a token it will not listen beyond the machine.
 - Dataset names must be a Hugging Face id or a dataset folder in your home folder. Nothing is uploaded.
