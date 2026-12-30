@@ -26,6 +26,10 @@ Plug a real arm in and it works out what is connected (motor boards, CAN links, 
 
 **Sample prompts:** see [PROMPTS.md](PROMPTS.md). You never need to name the robot.
 
+**Videos** (2026-12-30, GB10, real time), also on the [project page](https://kabilankb.github.io/embodied-trainer-perplexity-agent/#video):
+- [Perplexity chat, local mode](docs/media/perplexity_agent_chat.mp4) (96 s): the agent finds the OMX, shows what will move, the code appears on the screen, "go 8671" starts the teleoperation; 0.00 credits.
+- [The real OMX pair](docs/media/omx_teleop_real.mp4) (20 s, sound removed): the follower copies the leader in a session started by the agent. That session ran about 48 s, then ended with a follower read timeout; earlier sessions ran their full 60 s.
+
 ## Any embodiment
 
 The robot is read from the dataset, so nothing is configured per robot. Checked with the user's own datasets:

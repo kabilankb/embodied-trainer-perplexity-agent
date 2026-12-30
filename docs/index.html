@@ -52,7 +52,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 <p class="eyebrow">Perplexity Portable Computer · local model · Dell Pro Max with GB10</p>
 <h1>Embodied Trainer Perplexity Agent</h1>
 <p class="lede">Plug a robot arm in and ask. The agent finds the robot, sets it up, records your demonstrations, trains a policy with LeRobot, checks it in simulation and runs it on the arm. It all runs on your own machine, and the arm moves only after you type the code shown on your screen.</p>
-<div class="btns"><a class="p" href="https://github.com/kabilankb/embodied-trainer-perplexity-agent">Code on GitHub</a><a class="s" href="#loop">How it works</a><a class="s" href="#prompts">What to say</a></div>
+<div class="btns"><a class="p" href="https://github.com/kabilankb/embodied-trainer-perplexity-agent">Code on GitHub</a><a class="s" href="#video">Watch it run</a><a class="s" href="#loop">How it works</a><a class="s" href="#prompts">What to say</a></div>
 <div class="stats">
 <div class="stat"><b>16 tools</b><span>dataset check, training, evaluation, hardware, setup, arm jobs, simulation check</span></div>
 <div class="stat"><b>9 skills</b><span>the whole loop, setup, and one per robot family</span></div>
@@ -60,6 +60,21 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 <div class="stat"><b>1 real arm so far</b><span>ROBOTIS OMX: found, set up and teleoperated through the agent</span></div>
 </div>
 </div></header>
+
+<section id="video"><div class="wrap">
+<h2>See it run</h2>
+<p class="sub">Real recordings from 2026-12-30 on the Dell Pro Max with GB10. No speed-up; the phone clip has its sound removed.</p>
+<div class="grid2">
+<div class="card" style="padding:12px">
+<video controls muted playsinline preload="metadata" poster="media/perplexity_agent_chat.jpg" style="width:100%;border-radius:8px" src="media/perplexity_agent_chat.mp4"></video>
+<p style="margin:10px 6px 4px"><b>In Perplexity, local mode (96 s screen recording).</b> "Arm is connect": the agent checks the hardware, finds the ROBOTIS OMX (follower and leader, 6 of 6 motors each), then "start the teleop" shows what will move; the code appears on the screen, "go 8671" starts it. Qwen 27B, 0.00 credits.</p>
+</div>
+<div class="card" style="padding:12px">
+<video controls muted playsinline preload="metadata" poster="media/omx_teleop_real.jpg" style="width:100%;border-radius:8px" src="media/omx_teleop_real.mp4"></video>
+<p style="margin:10px 6px 4px"><b>The real OMX pair (20 s phone clip).</b> In a teleoperation session started by the agent (18:00:11), the follower (right) copies the leader moved by hand (left). That session ran about 48 s and then ended with a follower read timeout, so it did not finish cleanly; earlier sessions ran their full 60 s.</p>
+</div>
+</div>
+</div></section>
 
 <section><div class="wrap">
 <h2>The problem</h2>
