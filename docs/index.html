@@ -57,16 +57,20 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 <div class="stat"><b>16 tools</b><span>dataset check, training, evaluation, hardware, setup, arm jobs, simulation check</span></div>
 <div class="stat"><b>9 skills</b><span>the whole loop, setup, and one per robot family</span></div>
 <div class="stat"><b>0 credits</b><span>local Qwen 27B; nothing is uploaded</span></div>
-<div class="stat"><b>1 real arm so far</b><span>ROBOTIS OMX: found, set up and teleoperated through the agent</span></div>
+<div class="stat"><b>2 real arms so far</b><span>ROBOTIS OMX and a new SO-101: found, set up and teleoperated through the agent</span></div>
 </div>
 </div></header>
 
 <section id="video"><div class="wrap">
 <h2>See it run</h2>
-<p class="sub">Real recordings from 2026-12-30 on the Dell Pro Max with GB10. No speed-up; the phone clip has its sound removed.</p>
+<p class="sub">Real recordings from 2026-12-30 on the Dell Pro Max with GB10. Phone clips have their sound removed; the vertical video marks every sped-up part.</p>
 <div class="card" style="padding:12px;margin-bottom:22px">
 <video controls muted playsinline preload="metadata" poster="media/omx_teleop_synced.jpg" style="width:100%;border-radius:8px" src="media/omx_teleop_synced.mp4"></video>
 <p style="margin:10px 6px 4px"><b>Both at once, in sync (96 s).</b> Left: the Perplexity chat. Right: the real arm. The phone clip is placed on the GB10's clock: it starts 30.5 s into the screen recording (to about 1 s), and the agent's teleoperation connected to both arms at 18:00:17, one second before the hand reaches the leader.</p>
+</div>
+<div class="card" style="padding:12px;margin-bottom:22px;display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+<video controls muted playsinline preload="metadata" poster="media/so101_social_poster.jpg" style="width:100%;max-width:340px;border-radius:8px" src="media/embodied_perplexity_agent_social.mp4"></video>
+<div style="flex:1;min-width:240px"><p style="margin:6px"><b>Second arm: a new SO-101, the same chat (103 s, vertical).</b> Sections 1 to 3 are the OMX run above. Section 4 (2x speed, the code at real speed): the agent re-checks the new SO-101, follower and leader with 6 of 6 motors each and both calibrated that day, then puts the code on the screen, "go 7188". Section 5 (real time): the phone video of the arms beside the chat at the same moment, lined up by clock times. The agent's teleoperation connected at 20:51:51 and the arm starts moving at 20:51:52 in the phone video. That session ran its full 60 s; the phone clip covers its first 20 s.</p></div>
 </div>
 <div class="grid2">
 <div class="card" style="padding:12px">
