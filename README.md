@@ -28,7 +28,8 @@ Plug a real arm in and it works out what is connected (motor boards, CAN links, 
 
 **Videos** (2026-12-30, GB10, real time), also on the [project page](https://kabilankb.github.io/embodied-trainer-perplexity-agent/#video):
 - [ROBOTIS OMX](docs/media/omx_teleop_synced.mp4) (96 s): the Perplexity chat and the real arm side by side, in sync, real time.
-- [SO-101 (LeRobot)](docs/media/so101_teleop_synced.mp4) (80 s): the same chat with a new SO-101, side by side, in sync, real time.
+- [SO-101 (LeRobot)](docs/media/so101_teleop_synced.mp4) (75 s): the same chat with a new SO-101, side by side, in sync, real time; then a second teleoperation run (22:00:20) filmed with the follower in full view.
+- [Both arms in one video](docs/media/embodied_perplexity_agent_two_arms.mp4) (76 s, for sharing; sped-up parts are marked).
 
 ## Any embodiment
 
