@@ -39,7 +39,7 @@ USER to run in a terminal next to the arm.
 | "I ran the CAN command" / "I added myself to dialout" / "done" | `setup_robot` again with the same arguments. Report what changed and the new next step. |
 | "it is a new arm" / "motors have no ids" | `setup_robot` with `new_arm: true`. |
 | calibration failed / arm does not move / shaking / camera drops | `robot_help` with the symptom. |
-| "I recorded the episodes" | Use the **embodied-trainer** skill: `describe_robot` with the `dataset_folder` from the plan. |
+| "I recorded the episodes" | Use the **embodied-perplexity-agent** skill: `describe_robot` with the `dataset_folder` from the plan. |
 | "move it with the leader" / "teleoperate" | `robot_run` with `action: teleoperate` (two calls, the user confirms with the code). |
 | "record N demos of ..." | `robot_run` with `action: record`, `task`, `episodes` (two calls, the user confirms). `robot_status` for progress. |
 | "is the policy safe" / "check it in simulation" / "check my recording" | `sim_check` (a run, or a dataset and episode). Nothing moves. |

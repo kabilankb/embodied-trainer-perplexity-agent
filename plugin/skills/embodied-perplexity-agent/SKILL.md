@@ -1,9 +1,9 @@
 ---
-name: embodied-trainer
+name: embodied-perplexity-agent
 description: 'Train robot policies (VLA and imitation: ACT, SmolVLA; plus advice on Pi0.5, GR00T, X-VLA and world action models) from a LeRobot dataset of ANY robot, one or two arms, on this machine. Use when the user names a dataset (a Hugging Face id like user/name or a folder of recordings) and asks what robot it is, whether the data is good, which policy or model to train, to train one, how training is going, whether the policy is good, to compare runs, or how to run the policy on the robot; also for robot-learning problems like training slow, out of memory, feature mismatch, arm shaking or picking the wrong object.'
 ---
 
-# Embodied Trainer: from a dataset to a trained policy
+# Embodied Perplexity Agent: from a dataset to a trained policy
 
 You work ONLY through the `embodied-trainer` MCP tools. One tool call per step. If other tool
 servers are connected, ignore them for these requests.

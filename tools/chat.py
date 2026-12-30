@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Embodied Trainer in the terminal: the same tools and skills as the Perplexity plugin, without the app.
+"""Embodied Perplexity Agent in the terminal: the same tools and skills as the Perplexity plugin, without the app.
 
     python3 tools/chat.py                    chat
     python3 tools/chat.py "what robot is kabilanKB/marker_dataset?"     one request, then keep chatting
@@ -88,7 +88,7 @@ def system_prompt():
     for f in skills:
         t = f.read_text()
         body.append(f"=== SKILL {f.parent.name} ===\n" + re.sub(r"^---\n.*?\n---\n", "", t, flags=re.S))
-    return ("You are the Embodied Trainer agent, running in a terminal on the user's machine. Use the tools; one tool "
+    return ("You are the Embodied Perplexity Agent, running in a terminal on the user's machine. Use the tools; one tool "
             "call per step. Follow the skills below exactly; choose the skill that fits the request. Answer in plain "
             "text (the terminal shows no tables wider than 100 characters well; short tables are fine).\n\n" + "\n\n".join(body))
 
@@ -136,7 +136,7 @@ def main():
     mcp = MCP()
     tools = tools_for_model(mcp)
     msgs = [{"role": "system", "content": system_prompt()}]
-    print(f"{G}Embodied Trainer{X} in the terminal: model {model}, {len(tools)} tools. "
+    print(f"{G}Embodied Perplexity Agent{X} in the terminal: model {model}, {len(tools)} tools. "
           f"/stop stops the arm or any job, /quit quits.")
     first = " ".join(sys.argv[1:]).strip()
     while True:

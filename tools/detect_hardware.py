@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What robot hardware is plugged into this machine, for the Embodied Trainer agent.
+"""What robot hardware is plugged into this machine, for the Embodied Perplexity Agent.
 
 Reads only. Lists USB motor adapters (Feetech, Dynamixel, Damiao), CAN adapters and CAN links,
 cameras, LeRobot calibration files, and which program holds each port.

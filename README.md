@@ -1,4 +1,4 @@
-# Embodied Trainer Perplexity Agent
+# Embodied Perplexity Agent
 
 **Ask Perplexity to train a robot policy, for any robot you have demonstrations of.**
 
@@ -156,7 +156,7 @@ cd embodied-trainer-perplexity-agent
 Then:
 
 1. Fully quit Perplexity (tray icon, Quit) and open it again, so it starts the MCP server.
-2. Settings, Plugins: upload `dist/embodied-trainer-plugin.zip`. It has two skills: `embodied-trainer` turns one request into describe the robot, recommend, train, check progress, evaluate, deploy command; `robot-setup` turns "I plugged in my arm" into detect, plan and the next step.
+2. Settings, Plugins: upload `dist/embodied-trainer-plugin.zip`. Its skills include `embodied-perplexity-agent`, which turns one request into describe the robot, recommend, train, check progress, evaluate, deploy command, and `robot-setup`, which turns "I plugged in my arm" into detect, plan and the next step.
 3. New chat with the local model: *"What robot is kabilanKB/marker_dataset recorded on, and which policy should I train?"*
 
 To add the server by hand instead (Settings, MCP servers, or `~/.pplx/users/<id>/config.toml`):

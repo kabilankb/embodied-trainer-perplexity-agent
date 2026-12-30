@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command setup for the Embodied Trainer Perplexity Agent.
+# One-command setup for the Embodied Perplexity Agent.
 #
 #   ./setup.sh            install LeRobot in .venv, register the MCP server in Perplexity,
 #                         build the plugin zip (dist/embodied-trainer-plugin.zip), check it
@@ -76,7 +76,7 @@ if [ "$MODE" = --service ]; then
   mkdir -p "$HOME/.config/systemd/user"
   cat > "$HOME/.config/systemd/user/embodied-trainer.service" <<EOF
 [Unit]
-Description=Embodied Trainer agent server (127.0.0.1:5581)
+Description=Embodied Perplexity Agent server (127.0.0.1:5581)
 
 [Service]
 Environment=TRAINER_WORKERS=$WORKERS

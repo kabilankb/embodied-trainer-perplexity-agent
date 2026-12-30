@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Embodied Trainer Perplexity Agent: MCP server (stdio) for Perplexity Portable Computer, Local mode.
+// Embodied Perplexity Agent: MCP server (stdio) for Perplexity Portable Computer, Local mode.
 //
 // One request -> read the robot's LeRobot dataset, check it, pick a policy that fits this machine,
 // train it with LeRobot, evaluate it on held-out episodes and hand over the command for the robot.

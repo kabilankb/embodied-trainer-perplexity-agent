@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Embodied Trainer Perplexity Agent: the local server behind the MCP tools.
+"""Embodied Perplexity Agent: the local server behind the MCP tools.
 
 From one request in Perplexity: read a robot's LeRobot dataset, work out the embodiment, check the
 recordings, recommend a policy that fits this machine, make a fast training copy, train with
@@ -1103,12 +1103,12 @@ def _show_code(code, title, moves):
     body = f"{moves}\n\nTo start, type in the chat:   go {code}\n\nThe code works once, for 5 minutes. Say 'no' to cancel."
     shown = False
     try:
-        shown = subprocess.run(["notify-send", "-u", "critical", "-a", "Embodied Trainer", "-t", "300000",
+        shown = subprocess.run(["notify-send", "-u", "critical", "-a", "Embodied Perplexity Agent", "-t", "300000",
                                 f"Arm will move: {title}", body], env=env, capture_output=True, timeout=10).returncode == 0
     except (OSError, subprocess.SubprocessError):
         pass
     try:
-        subprocess.Popen(["zenity", "--info", "--title", "Embodied Trainer: confirm code", "--width", "420", "--timeout", "300",
+        subprocess.Popen(["zenity", "--info", "--title", "Embodied Perplexity Agent: confirm code", "--width", "420", "--timeout", "300",
                           "--text", f"<b>{_html.escape(title, quote=False)}</b>\n\n{_html.escape(body, quote=False)}\n\n<span size='xx-large'><b>go {code}</b></span>"],
                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         shown = True
@@ -1448,7 +1448,7 @@ def main():
         raise SystemExit("TRAINER_HOST is not local: set TRAINER_TOKEN to a random string of 16+ characters first")
     RUNS.mkdir(parents=True, exist_ok=True)
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"Embodied Trainer agent server on http://{HOST}:{PORT}  (runs in {RUNS})", flush=True)
+    print(f"Embodied Perplexity Agent server on http://{HOST}:{PORT}  (runs in {RUNS})", flush=True)
     srv.serve_forever()
 
 

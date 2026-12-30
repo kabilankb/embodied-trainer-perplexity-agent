@@ -1,6 +1,6 @@
 {
   "name": "embodied-trainer",
-  "display_name": "Embodied Trainer Perplexity Agent",
+  "display_name": "Embodied Perplexity Agent",
   "version": "0.7.5",
   "description": "From one request, the whole robot-learning loop on this machine with the local model: set up a real arm that is plugged in (SO-100/101, Koch, OMX, reBot one or two arms, OpenArm, YAM: ports, motors, cameras, calibrations), move it with the leader arm, record demonstrations, check the data, train a VLA or imitation policy (SmolVLA, ACT) for any robot, test it on held-out episodes, and run it on the arm. Before a policy drives the arm it is replayed in simulation on the robot's URDF (demonstrated range, jumps, speed, limits, collisions); a failed check blocks the run. The arm moves only after you confirm each run with a one-time code; stop_job stops it. Nothing is uploaded. One skill per robot holds its motors, calibration pose and quirks. Needs the local embodied-trainer MCP server (Settings > MCP servers).",
   "author": "Kabilan KB",

@@ -1,6 +1,6 @@
 # Sample prompts
 
-Type these in Perplexity (Local mode) with the Embodied Trainer plugin. You never need to name the robot:
+Type these in Perplexity (Local mode) with the Embodied Perplexity Agent plugin. You never need to name the robot:
 the agent finds it from the boards and motors that are plugged in, and finds the ports and commands itself.
 
 ## Set up
