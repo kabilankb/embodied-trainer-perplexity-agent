@@ -27,10 +27,8 @@ Plug a real arm in and it works out what is connected (motor boards, CAN links, 
 **Sample prompts:** see [PROMPTS.md](PROMPTS.md). You never need to name the robot.
 
 **Videos** (2026-12-30, GB10, real time), also on the [project page](https://kabilankb.github.io/embodied-trainer-perplexity-agent/#video):
-- [Both in sync](docs/media/omx_teleop_synced.mp4) (96 s): the chat and the real arm side by side, the phone clip placed on the GB10's clock.
-- [Short vertical video for social media](docs/media/embodied_perplexity_agent_social.mp4) (103 s, 1080x1920): the OMX (the agent finds the arm at 2.5x, the code on the screen at 1.5x, the real arm in real time), then a new SO-101 (the same chat at 2x with the code at real speed, then the real arm in real time beside the chat). The SO-101 teleoperation ran its full 60 s; the phone clip covers its first 20 s.
-- [Perplexity chat, local mode](docs/media/perplexity_agent_chat.mp4) (96 s): the agent finds the OMX, shows what will move, the code appears on the screen, "go 8671" starts the teleoperation; 0.00 credits.
-- [The real OMX pair](docs/media/omx_teleop_real.mp4) (20 s, sound removed): the follower copies the leader in a session started by the agent. That session ran about 48 s, then ended with a follower read timeout; earlier sessions ran their full 60 s.
+- [ROBOTIS OMX](docs/media/omx_teleop_synced.mp4) (96 s): the Perplexity chat and the real arm side by side, in sync, real time.
+- [SO-101 (LeRobot)](docs/media/so101_teleop_synced.mp4) (80 s): the same chat with a new SO-101, side by side, in sync, real time.
 
 ## Any embodiment
 

@@ -46,12 +46,11 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 @media (max-width:820px){.stats,.grid2,.grid3,ol.loop{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.stats,.grid2,.grid3,ol.loop{grid-template-columns:1fr}}
 
-.runs{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:stretch}
-.runs-left{display:grid;grid-template-rows:1fr 1fr;gap:20px}
-.vcard{padding:10px;display:flex;align-items:center;justify-content:center}
-.vcard video{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:8px;display:block}
-.vcard.tall video{aspect-ratio:9/16;height:100%;width:auto;max-width:100%}
-@media (max-width:760px){.runs{grid-template-columns:1fr}.vcard.tall video{width:100%;height:auto;max-width:380px}}
+.vids2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.vcard2{padding:12px}
+.vcard2 h3{margin:2px 4px 10px}
+.vcard2 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+@media (max-width:900px){.vids2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -59,7 +58,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 <p class="eyebrow">Perplexity Portable Computer · local model · Dell Pro Max with GB10</p>
 <h1>Embodied Perplexity Agent</h1>
 <p class="lede">Plug a robot arm in and ask. The agent finds the robot, sets it up, records your demonstrations, trains a policy with LeRobot, checks it in simulation and runs it on the arm. It all runs on your own machine, and the arm moves only after you type the code shown on your screen.</p>
-<div class="btns"><a class="p" href="https://github.com/kabilankb/embodied-trainer-perplexity-agent">Code on GitHub</a><a class="s" href="#video">Watch it run</a><a class="s" href="media/embodied_perplexity_agent_social.mp4">Short vertical video</a><a class="s" href="#loop">How it works</a><a class="s" href="#prompts">What to say</a></div>
+<div class="btns"><a class="p" href="https://github.com/kabilankb/embodied-trainer-perplexity-agent">Code on GitHub</a><a class="s" href="#video">Watch it run</a><a class="s" href="#loop">How it works</a><a class="s" href="#prompts">What to say</a></div>
 <div class="stats">
 <div class="stat"><b>16 tools</b><span>dataset check, training, evaluation, hardware, setup, arm jobs, simulation check</span></div>
 <div class="stat"><b>9 skills</b><span>the whole loop, setup, and one per robot family</span></div>
@@ -70,19 +69,11 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:15px}
 
 <section id="video"><div class="wrap">
 <h2>See it run</h2>
-<p class="sub">Real recordings from 2026-12-30 on the Dell Pro Max with GB10. Phone clips have their sound removed; the vertical video marks every sped-up part.</p>
-<div class="card" style="padding:12px;margin-bottom:22px">
-<video controls muted playsinline preload="metadata" poster="media/omx_teleop_synced.jpg" style="width:100%;border-radius:8px" src="media/omx_teleop_synced.mp4"></video>
-<p style="margin:10px 6px 4px"><b>Both at once, in sync (96 s).</b> Left: the Perplexity chat. Right: the real arm. The phone clip is placed on the GB10's clock: it starts 30.5 s into the screen recording (to about 1 s), and the agent's teleoperation connected to both arms at 18:00:17, one second before the hand reaches the leader.</p>
+<p class="sub">Two real arms, one chat. Each video shows the Perplexity chat (left) and the real arm (right) at the same moment, in real time. Recorded 2026-12-30 on the Dell Pro Max with GB10; phone sound removed.</p>
+<div class="vids2">
+<div class="card vcard2"><h3>ROBOTIS OMX</h3><video controls muted playsinline preload="metadata" poster="media/omx_teleop_synced.jpg" src="media/omx_teleop_synced.mp4"></video></div>
+<div class="card vcard2"><h3>SO-101 (LeRobot)</h3><video controls muted playsinline preload="metadata" poster="media/so101_teleop_synced.jpg" src="media/so101_teleop_synced.mp4"></video></div>
 </div>
-<div class="runs">
-<div class="runs-left">
-<div class="card vcard"><video controls muted playsinline preload="metadata" poster="media/perplexity_agent_chat.jpg" src="media/perplexity_agent_chat.mp4"></video></div>
-<div class="card vcard"><video controls muted playsinline preload="metadata" poster="media/omx_teleop_real.jpg" src="media/omx_teleop_real.mp4"></video></div>
-</div>
-<div class="card vcard tall"><video controls muted playsinline preload="metadata" poster="media/so101_social_poster.jpg" src="media/embodied_perplexity_agent_social.mp4"></video></div>
-</div>
-<div class="card" style="margin-top:20px"><p style="margin:0"><b>Second arm: a new SO-101, the same chat (103 s, vertical).</b> Sections 1 to 3 are the OMX run above. Section 4 (2x speed, the code at real speed): the agent re-checks the new SO-101, follower and leader with 6 of 6 motors each and both calibrated that day, then puts the code on the screen, "go 7188". Section 5 (real time): the phone video of the arms beside the chat at the same moment, lined up by clock times. The agent's teleoperation connected at 20:51:51 and the arm starts moving at 20:51:52 in the phone video. That session ran its full 60 s; the phone clip covers its first 20 s.</p></div>
 </div></section>
 
 <section><div class="wrap">
