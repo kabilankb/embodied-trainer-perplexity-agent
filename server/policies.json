@@ -1,0 +1,98 @@
+{
+ "act": {
+  "type": "act",
+  "what": "Action Chunking Transformer: learns one task from demonstrations, no language input",
+  "kind": "imitation policy",
+  "size": "52M parameters",
+  "language": false,
+  "trainable": true,
+  "default_steps": 20000,
+  "batch_size": 8,
+  "measured_gb": 3,
+  "measured_steps_per_s": 11.3,
+  "measured_on": "RTX PRO 5000 laptop, batch 8, 2 cameras at 320x180 (PyTorch peak 1.3 GB + CUDA context)",
+  "measured_steps_per_s_gb10": 13.6
+ },
+ "smolvla": {
+  "path": "lerobot/smolvla_base",
+  "what": "SmolVLA: small vision-language-action model from a pretrained base; follows the task instruction",
+  "kind": "VLA",
+  "size": "450M parameters",
+  "language": true,
+  "trainable": true,
+  "default_steps": 8000,
+  "batch_size": 8,
+  "measured_gb": 5,
+  "measured_steps_per_s": 1.2,
+  "camera_slots": [
+   "observation.images.camera1",
+   "observation.images.camera2",
+   "observation.images.camera3"
+  ],
+  "measured_on": "RTX PRO 5000 laptop, batch 8, 2 cameras at 320x180 (PyTorch peak 2.9 GB + CUDA context)"
+ },
+ "diffusion": {
+  "type": "diffusion",
+  "what": "Diffusion Policy: imitation policy that models multi-modal actions",
+  "kind": "imitation policy",
+  "size": "~260M parameters",
+  "language": false,
+  "trainable": false,
+  "estimated_gb": 8,
+  "why_not": "not tested on this machine yet"
+ },
+ "xvla": {
+  "what": "X-VLA: VLA on a Florence-2 backbone, built for cross-embodiment training",
+  "kind": "VLA",
+  "size": "~0.9B parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 16,
+  "why_not": "not tested on this machine yet"
+ },
+ "pi05": {
+  "what": "Pi0.5 (Physical Intelligence): 3B VLA on PaliGemma",
+  "kind": "VLA",
+  "size": "~3B parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 40,
+  "why_not": "full fine-tuning needs more than the laptop's 24 GB; not tested here"
+ },
+ "groot": {
+  "what": "NVIDIA GR00T N1.7: 3B VLA with a Cosmos-Reason 2B backbone, multi-embodiment",
+  "kind": "VLA",
+  "size": "~3B parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 30,
+  "why_not": "needs more than 24 GB to fine-tune; not tested here"
+ },
+ "lawam": {
+  "what": "LaWAM: world action model on Qwen3-VL-2B, predicts future frames and actions",
+  "kind": "WAM",
+  "size": "~2B+ parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 30,
+  "why_not": "not tested here; expected to need more than 24 GB"
+ },
+ "fastwam": {
+  "what": "FastWAM: world action model on the Wan 2.2 5B video model",
+  "kind": "WAM",
+  "size": "~5B parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 48,
+  "why_not": "needs far more than 24 GB"
+ },
+ "longwam": {
+  "what": "Long-WAM: long-horizon world action model (native checkpoints)",
+  "kind": "WAM",
+  "size": "several B parameters",
+  "language": true,
+  "trainable": false,
+  "estimated_gb": 40,
+  "why_not": "needs more than 24 GB; not tested here"
+ }
+}

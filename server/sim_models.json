@@ -1,0 +1,84 @@
+{
+ "_note": "URDF digital twins used by tools/sim_check.py. joint map: LeRobot action name -> URDF joint. units: LeRobot body joints in degrees. 'verified' says where the mapping comes from.",
+ "so101": {
+  "urdf": {
+   "hf": "so101/so101_new_calib.urdf"
+  },
+  "joints": {
+   "shoulder_pan": "shoulder_pan",
+   "shoulder_lift": "shoulder_lift",
+   "elbow_flex": "elbow_flex",
+   "wrist_flex": "wrist_flex",
+   "wrist_roll": "wrist_roll"
+  },
+  "gripper": {
+   "name": "gripper",
+   "urdf": "gripper",
+   "from": [
+    0,
+    100
+   ]
+  },
+  "table_check": true,
+  "speed_warn_deg_s": 180,
+  "jump_fail_deg": 30,
+  "verified": "LeRobot's own SO-101 URDF for the new calibration (degrees, zero at the middle pose)"
+ },
+ "so100": {
+  "urdf": {
+   "hf": "so101/so100.urdf"
+  },
+  "same_as": "so101",
+  "verified": "LeRobot's SO-100 URDF"
+ },
+ "yam": {
+  "urdf": {
+   "hf": "yam/v1/linear_4310.urdf"
+  },
+  "joints": {
+   "joint_1": "joint1",
+   "joint_2": "joint2",
+   "joint_3": "joint3",
+   "joint_4": "joint4",
+   "joint_5": "joint5",
+   "joint_6": "joint6"
+  },
+  "table_check": true,
+  "speed_warn_deg_s": 17,
+  "jump_fail_deg": 20,
+  "verified": "URDF limits equal LeRobot's YAM joint limits"
+ },
+ "rebot_dm": {
+  "urdf": {
+   "local": [
+    "~/rebot_lerobot/rebot_sim/assets/urdf_src/rebot_b601.urdf"
+   ]
+  },
+  "joints": {
+   "shoulder_pan": "joint1",
+   "shoulder_lift": "joint2",
+   "elbow_flex": "joint3",
+   "wrist_flex": "joint4",
+   "wrist_yaw": "joint5",
+   "wrist_roll": "joint6"
+  },
+  "table_check": true,
+  "speed_warn_deg_s": 120,
+  "jump_fail_deg": 30,
+  "verified": "joint map from your reBot digital twin (rebot_sim/twin_common.py)"
+ },
+ "rebot_rs": {
+  "same_as": "rebot_dm"
+ },
+ "openarm": {
+  "urdf": {
+   "hf": "openarm/openarm_bimanual.urdf"
+  },
+  "side_joints": "openarm_{side}_joint{i}",
+  "n_joints": 7,
+  "table_check": false,
+  "speed_warn_deg_s": 90,
+  "jump_fail_deg": 30,
+  "verified": "joint names only; the zero pose of LeRobot's OpenArm calibration (hanging down) is NOT checked against this URDF"
+ }
+}

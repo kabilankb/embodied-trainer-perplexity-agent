@@ -1,0 +1,207 @@
+{
+ "robots": {
+  "so101": {
+   "name": "SO-101 arm (LeRobot / Hugging Face)",
+   "follower": "so101_follower",
+   "leader": "so101_leader",
+   "port_kind": "serial",
+   "calib": [
+    "so_follower",
+    "so_leader"
+   ],
+   "motor_setup": true,
+   "max_relative_target": 10,
+   "aliases": [
+    "so101_follower",
+    "so_follower",
+    "so101",
+    "so-101"
+   ],
+   "robot_args": [],
+   "teleop_args": []
+  },
+  "so100": {
+   "name": "SO-100 arm",
+   "follower": "so100_follower",
+   "leader": "so100_leader",
+   "port_kind": "serial",
+   "calib": [
+    "so_follower",
+    "so_leader"
+   ],
+   "motor_setup": true,
+   "max_relative_target": 10,
+   "aliases": [
+    "so100_follower",
+    "so100",
+    "so-100"
+   ],
+   "robot_args": [],
+   "teleop_args": []
+  },
+  "koch": {
+   "name": "Koch v1.1 arm (Dynamixel)",
+   "follower": "koch_follower",
+   "leader": "koch_leader",
+   "port_kind": "serial",
+   "calib": [
+    "koch_follower",
+    "koch_leader"
+   ],
+   "motor_setup": true,
+   "max_relative_target": 10,
+   "aliases": [
+    "koch_follower",
+    "koch"
+   ],
+   "robot_args": [],
+   "teleop_args": []
+  },
+  "omx": {
+   "name": "ROBOTIS OMX (OMX-F follower, OMX-L leader)",
+   "follower": "omx_follower",
+   "leader": "omx_leader",
+   "port_kind": "serial",
+   "calib": [
+    "omx_follower",
+    "omx_leader"
+   ],
+   "motor_setup": false,
+   "factory_calibrated": true,
+   "ids_tell_arms_apart": "follower motor ids 11-16, leader ids 1-6",
+   "start_pose_note": "Fold the leader into the same folded rest shape as the follower and hold it there; the follower goes to the leader's shape the moment the program starts. When stopping, lower the follower's gripper onto the table first: the follower goes limp.",
+   "max_relative_target": 10,
+   "aliases": [
+    "omx_follower",
+    "omx",
+    "omx_f",
+    "omx-f",
+    "omx_leader",
+    "robotis_omx"
+   ],
+   "robot_args": [],
+   "teleop_args": []
+  },
+  "rebot_dm": {
+   "name": "reBot Arm B601 with Damiao motors (Seeed)",
+   "follower": "rebot_b601_follower",
+   "leader": "rebot_102_leader",
+   "port_kind": "serial",
+   "calib": [
+    "rebot_b601_follower",
+    "rebot_102_leader"
+   ],
+   "motor_setup": false,
+   "max_relative_target": null,
+   "aliases": [
+    "seeed_b601_dm_follower",
+    "rebot_b601_dm",
+    "rebot_dm"
+   ],
+   "robot_args": [
+    "--robot.motor_family=dm"
+   ],
+   "teleop_args": []
+  },
+  "rebot_rs": {
+   "name": "reBot Arm B601 with RobStride motors (Seeed), on CAN",
+   "follower": "rebot_b601_follower",
+   "leader": "rebot_102_leader",
+   "port_kind": "can",
+   "calib": [
+    "rebot_b601_follower",
+    "rebot_102_leader"
+   ],
+   "motor_setup": false,
+   "max_relative_target": null,
+   "can_bitrate": 1000000,
+   "aliases": [
+    "seeed_b601_rs_follower",
+    "rebot_b601_rs",
+    "rebot_rs",
+    "rebot_b601_follower"
+   ],
+   "robot_args": [
+    "--robot.motor_family=rs",
+    "--robot.can_adapter=socketcan"
+   ],
+   "teleop_args": []
+  },
+  "openarm": {
+   "name": "OpenArm (Enactic), on CAN FD",
+   "follower": "openarm_follower",
+   "leader": "openarm_leader",
+   "port_kind": "can",
+   "calib": [
+    "openarm_follower",
+    "openarm_leader"
+   ],
+   "motor_setup": false,
+   "max_relative_target": null,
+   "can_bitrate": 1000000,
+   "can_fd": true,
+   "aliases": [
+    "openarm_follower",
+    "openarm"
+   ],
+   "robot_args": [],
+   "teleop_args": [],
+   "needs_side": true,
+   "leader_port_kind": "can"
+  },
+  "yam": {
+   "name": "I2RT YAM arm, on CAN",
+   "follower": "yam_follower",
+   "leader": null,
+   "port_kind": "can",
+   "calib": [
+    "yam_follower",
+    null
+   ],
+   "motor_setup": false,
+   "max_relative_target": null,
+   "can_bitrate": 1000000,
+   "aliases": [
+    "yam_follower",
+    "yam"
+   ],
+   "robot_args": [],
+   "teleop_args": []
+  },
+  "rebot_bi": {
+   "name": "Two reBot Arm B601 followers (left and right, Damiao or RobStride each) with two reBot Arm 102 leaders",
+   "follower": "bi_rebot_b601_follower",
+   "leader": "bi_rebot_102_leader",
+   "port_kind": "two_arm",
+   "calib": [
+    "rebot_b601_follower",
+    "rebot_102_leader"
+   ],
+   "motor_setup": false,
+   "max_relative_target": null,
+   "aliases": [
+    "bi_rebot_b601_follower",
+    "seeed_b601_rs_bimanual_follower",
+    "seeed_b601_dm_bimanual_follower",
+    "rebot_bi",
+    "rebot_bimanual",
+    "two_rebot",
+    "rebot_two_arm",
+    "bimanual_rebot"
+   ],
+   "robot_args": [],
+   "teleop_args": [],
+   "sim_arm_model": "rebot_dm"
+  }
+ },
+ "bimanual": {
+  "bi_so_follower": "two SO-100/101 arms (leader: bi_so_leader)",
+  "bi_rebot_b601_follower": "two reBot B601 arms (leader: bi_rebot_102_leader)",
+  "bi_yam_follower": "two YAM arms",
+  "bi_openarm_follower": "two OpenArms (leader: bi_openarm_leader)"
+ },
+ "dataset_aliases": {
+  "seeed_b601_rs_bimanual_follower": "bi_rebot_b601_follower",
+  "bimanual_yam": "bi_yam_follower"
+ }
+}
