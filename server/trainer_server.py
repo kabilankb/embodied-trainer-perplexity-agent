@@ -882,6 +882,8 @@ def setup_robot(robot=None, follower_port=None, leader_port=None, robot_id=None,
             if not f:
                 other_cals.extend((role, x["id"]) for x in files)
             return f, rid
+        if r["port_kind"] == "serial":
+            return None, None            # this arm's board is not known yet: never guess a file from another arm
         if files:
             f = sorted(files, key=lambda f: f["saved"])[-1]
             return f, f["id"]
