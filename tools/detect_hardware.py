@@ -227,13 +227,75 @@ def contact_sheet(cams, out):
     return str(out)
 
 
+def watch_motion(ports, robot_type, seconds):
+    """Read-only: open each board, read every motor's raw position for `seconds` while the user moves ONE arm by
+    hand, and report how far each board's motors moved. Torque is never written; the ports are closed with _close()."""
+    import time
+    buses, res = {}, {}
+    for port in ports:
+        for teleop, rt in ((False, robot_type), (True, LEADER_OF.get(robot_type))):
+            if not rt:
+                continue
+            pr = probe_motors(port, rt, teleop=teleop)
+            ok = [m for m, v in pr.get("motors", {}).items() if v["answers"]]
+            if ok:
+                break
+        res[port] = {"answering": pr.get("answering"), "error": pr.get("error"), "moved_ticks": {}}
+        if not ok:
+            continue
+        try:
+            import importlib
+            if teleop:
+                from lerobot.teleoperators import make_teleoperator_from_config
+                from lerobot.teleoperators.config import TeleoperatorConfig
+                dev = make_teleoperator_from_config(TeleoperatorConfig.get_choice_class(rt)(port=port, id="agent_probe_do_not_use"))
+            else:
+                from lerobot.robots import make_robot_from_config
+                from lerobot.robots.config import RobotConfig
+                dev = make_robot_from_config(RobotConfig.get_choice_class(rt)(port=port, id="agent_probe_do_not_use"))
+            dev.bus.connect(handshake=False)
+            buses[port] = (dev.bus, ok, dev)      # keep dev: dropping it can close its port
+        except Exception as e:
+            res[port]["error"] = f"{type(e).__name__}: {e}"[:200]
+    lo, hi = {}, {}
+    t_end = time.time() + seconds
+    try:
+        while time.time() < t_end:
+            for port, (bus, ok, _) in buses.items():
+                for m in ok:
+                    try:
+                        v = bus.read("Present_Position", m, normalize=False, num_retry=1)
+                    except Exception:
+                        continue
+                    k = (port, m)
+                    lo[k] = min(lo.get(k, v), v)
+                    hi[k] = max(hi.get(k, v), v)
+            time.sleep(0.05)
+    finally:
+        for bus, _, _ in buses.values():
+            try:
+                bus._close()
+            except Exception:
+                pass
+    for (port, m), v in lo.items():
+        d = hi[(port, m)] - v
+        res[port]["moved_ticks"][m] = min(d, 4096 - d) if d > 2048 else d     # wrap-around of a 12-bit encoder
+    for port, v in res.items():
+        v["total_moved"] = sum(v["moved_ticks"].values())
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--robot", default=None)
     ap.add_argument("--pictures", default=None)
     ap.add_argument("--ports", nargs="*", default=None, help="with --probe: ping only these ports")
+    ap.add_argument("--watch", type=float, default=None, help="with --ports and --robot: seconds to watch which board's motors move")
     a = ap.parse_args()
+    if a.watch:
+        print(json.dumps({"watch": watch_motion(a.ports or [], a.robot, min(max(a.watch, 2), 30))}))
+        return
     busy = holders()
     rep = {"serial_ports": serial_ports(busy), "can_links": can_links(), "cameras": cameras(busy), "calibration": calibrations(),
            "can_adapters": []}

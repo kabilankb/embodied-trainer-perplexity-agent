@@ -20,7 +20,7 @@ fields = {"robot_type", "memory_was", "estimated_minutes", "before_you_run", "me
           "fits_now", "can_start_from_agent", "next_step", "dataset_folder", "in_use_by", "leader_port",
           "robots_this_could_be", "changes_since_last_look", "ports_unplugged", "new_arm",
           "confirm_code", "policy_actions", "what_will_move", "ask_user", "do_first", "episode_seconds", "reset_seconds", "run_policy",
-          "code_shown_on_screen", "wrong_code"}
+          "code_shown_on_screen", "wrong_code", "tell_user", "too_small", "phase", "arm", "step", "found", "seconds", "force"}
 # LeRobot types, config options and repo names a skill may mention in backticks
 fields |= {"omx_follower", "omx_leader", "open_manipulator", "joint_directions"}
 

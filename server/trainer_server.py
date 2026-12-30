@@ -220,7 +220,7 @@ def latest_run():
     return runs[-1].parent.name if runs else None
 
 
-def start(run, kind, script):
+def start(run, kind, script, stdin=False, env=None):
     with _lock:
         if running():
             raise Refused(f"the GPU is busy with {_job['kind']} '{_job['run']}'; wait, or stop_job first")
@@ -228,7 +228,8 @@ def start(run, kind, script):
         (d / "run.sh").write_text(script)
         log = open(d / "train.log", "w")
         _job.update(proc=subprocess.Popen(["bash", str(d / "run.sh")], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                                          start_new_session=True, env={**os.environ, "HF_HUB_DISABLE_TELEMETRY": "1"}),
+                                          stdin=subprocess.PIPE if stdin else None, start_new_session=True,
+                                          env={**os.environ, "HF_HUB_DISABLE_TELEMETRY": "1", **(env or {})}),
                     run=run, kind=kind, started=time.time())
 
 
@@ -827,11 +828,19 @@ def setup_robot(robot=None, follower_port=None, leader_port=None, robot_id=None,
                               "how": "Plug in and switch on the follower's power adapter, then ask again."})
                 blocked = True
                 rest = []
+        roles = _roles()
+        if not follower and not leader and len(rest) == 2 and sorted(roles.get(_port(p), "") for p in rest) == ["follower", "leader"]:
+            follower = next(_port(p) for p in rest if roles[_port(p)] == "follower")
+            leader = next(_port(p) for p in rest if roles[_port(p)] == "leader")
+            steps.append({"title": "Tell the two arms apart", "status": "done", "command": None,
+                          "why": f"found when you moved the leader by hand (find_leader): follower {follower}, leader {leader}"})
+            rest = []
         if not follower and r["leader"] and not leader and len(rest) == 2:
             steps.append({"title": "Tell the two arms apart", "status": "todo", "command": None,
                           "why": f"two {r['name']} boards are plugged in: {_port(rest[0])} and {_port(rest[1])}",
-                          "how": "Unplug the USB cable of the LEADER arm (the one you move by hand), then ask me to look again. "
-                                 "The port that disappears is the leader."})
+                          "how": "Easiest: ask me to find the leader (find_leader). You move ONLY the leader arm by hand while I watch "
+                                 "which board's motors move (reads only, nothing moves by itself). Or unplug the LEADER's USB cable "
+                                 "and tell me which port disappeared."})
             blocked = True
         elif not follower and len(rest) == 1 and (leader or not r["leader"]):
             follower = _port(rest[0])
@@ -916,11 +925,13 @@ def setup_robot(robot=None, follower_port=None, leader_port=None, robot_id=None,
                           "maps each motor's raw position to joint angles; the arm is moved BY HAND, torque is off. "
                           + (f"Saved calibrations of other arms ({', '.join(sorted({i for ro, i in other_cals if ro == 'follower'})[:6])}) are NOT used: a calibration from another arm "
                              "makes the joints read wrong and the arm drives into its stops. If this IS one of those arms, tell me its id." if any(ro == 'follower' for ro, _ in other_cals) else "")),
-                  "how": "Move the arm to the middle of its range, press Enter, then move every joint through its full range and press Enter."})
+                  "how": "Here in the chat: ask me to calibrate the follower (calibrate_arm); I start it and tell you each step, you move the arm "
+                         "by hand. Or run the command in a terminal: middle of the range, Enter, every joint through its full range, Enter."})
     if r["leader"] and not r.get("factory_calibrated"):
         steps.append({"title": "Calibrate the leader arm", "status": "done" if lcal else "todo",
-                      "command": f"lerobot-calibrate --teleop.type={r['leader']} --teleop.port={lport} --teleop.id={lid}" + " ".join(r["teleop_args"]),
-                      "why": f"calibration '{lid}' exists (saved {lcal['saved']})" if lcal else "same as the follower, for the arm you move by hand"})
+                      "command": f"lerobot-calibrate --teleop.type={r['leader']} --teleop.port={lport} --teleop.id={lid}" + "".join(" " + a for a in r["teleop_args"]),
+                      "why": f"calibration '{lid}' exists (saved {lcal['saved']})" if lcal else "same as the follower, for the arm you move by hand",
+                      "how": "Here in the chat: ask me to calibrate the leader (calibrate_arm), or run the command in a terminal."})
 
     # cameras
     cams = []
@@ -1310,6 +1321,8 @@ def robot_status(name=None):
             return {"note": "no robot job has run yet"}
         d = ss[-1].parent
     s = json.loads((d / "session.json").read_text())
+    if s["action"] == "calibrate":
+        return _cal_report(d.name)
     log = (d / "train.log").read_text(errors="replace") if (d / "train.log").exists() else ""
     live = running() and _job["run"] == f"robot/{d.name}"
     m = re.search(r"EXIT_CODE=(\d+)", log)
@@ -1349,6 +1362,204 @@ def robot_status(name=None):
             out["warning"] = ("the motors stopped answering soon after the start. If the arm moved hard against its stops first, its calibration "
                               "may be wrong for this arm: switch off its power, check it by hand, and recalibrate before trying again.")
     return out
+
+
+# --------------------------------------------------------------------------- arms told apart by hand, calibration in the chat
+ARM_ROLES = RUNS / "arm_roles.json"
+_cal = {}
+
+
+def _roles():
+    try:
+        return json.loads(ARM_ROLES.read_text())
+    except Exception:
+        return {}
+
+
+def find_leader(robot=None, seconds=10):
+    """The user moves ONLY the leader arm by hand; the board whose motors move is the leader. Reads only."""
+    if running():
+        raise Refused(f"busy with {_job['kind']} '{_job['run']}': wait, or stop_job first")
+    plan = setup_robot(robot)
+    if "need" in plan:
+        return {"found": False, "need": plan["need"], "why": plan["why"]}
+    key = plan["robot"]
+    r = ROBOTS[key]
+    if r["port_kind"] != "serial" or not r["leader"]:
+        raise Refused(f"find_leader works for a follower and a leader arm on USB serial boards; the {r['name']} is told apart another way (see setup_robot)")
+    ports = [p for p in hardware(False)["serial_ports"] if p["kind"] == "motor_serial" and key in p["fits_robots"]]
+    if len(ports) != 2:
+        return {"found": False, "why": f"{len(ports)} {r['name']} boards are plugged in; find_leader needs exactly two (the follower and the leader)"}
+    busy = [p["port"] for p in ports if p["in_use_by"] or not p["can_open"]]
+    if busy:
+        return {"found": False, "why": f"cannot open {', '.join(busy)} (another program has it open, or no permission)"}
+    secs = int(min(max(seconds or 10, 4), 20))
+    pr = run_py([str(ROOT / "tools" / "detect_hardware.py"), "--watch", str(secs), "--robot", r["follower"],
+                 "--ports", *[p["port"] for p in ports]], timeout=secs + 90)
+    w = pr.get("watch") or {}
+    tot = {p["port"]: (w.get(p["port"]) or {}).get("total_moved", 0) for p in ports}
+    moved = {_port(p): (w.get(p["port"]) or {}).get("moved_ticks") for p in ports}
+    hi, lo = sorted(ports, key=lambda p: -tot[p["port"]])
+    if tot[hi["port"]] < 150:
+        return {"found": False, "moved_ticks": moved,
+                "ask_user": "No arm moved enough while I watched. Ask the user to keep moving ONLY the leader arm (the one moved by hand) "
+                            "slowly, several joints, and call find_leader again while they move it."}
+    if tot[lo["port"]] > 0.25 * tot[hi["port"]]:
+        return {"found": False, "moved_ticks": moved,
+                "ask_user": "Both arms moved. Ask the user to leave the follower alone and move ONLY the leader arm, then call find_leader again."}
+    roles = _roles()
+    roles.update({_port(hi): "leader", _port(lo): "follower"})
+    ARM_ROLES.parent.mkdir(parents=True, exist_ok=True)
+    ARM_ROLES.write_text(json.dumps(roles, indent=1))
+    return {"found": True, "leader_port": _port(hi), "follower_port": _port(lo), "moved_ticks": moved,
+            "note": "Remembered for these two boards (by their USB serial numbers). Nothing was moved or written to the motors.",
+            "next": "setup_robot again: it now knows which arm is which"}
+
+
+def _log_text(d, tail=None):
+    f = d / "train.log"
+    if not f.exists():
+        return ""
+    with open(f, "rb") as fh:
+        if tail:
+            fh.seek(0, 2)
+            fh.seek(max(0, fh.tell() - tail))
+        return fh.read().decode(errors="replace")
+
+
+def _cal_report(name):
+    d = ROBOT_JOBS / name
+    s = json.loads((d / "session.json").read_text())
+    log = _log_text(d)
+    live = running() and _job["run"] == f"robot/{name}"
+    saved = re.search(r"Calibration saved to (\S+)", log)
+    phase = ("done" if saved else "ranges" if "Recording positions" in log else
+             "middle" if "Move the joints to the middle" in log else "starting")
+    if not live and phase != "done":
+        phase = "stopped" if "KeyboardInterrupt" in log or "EXIT_CODE" not in log else "failed"
+    out = {"name": name, "arm": s["arm"], "robot": s["robot"], "calibration_id": s["id"], "port": s["port"], "phase": phase}
+    who = "follower arm" if s["arm"] == "follower" else "leader arm (the one you move by hand)"
+    if phase == "middle":
+        out["tell_user"] = (f"Calibrating the {who}. Its torque is off, so it moves freely by hand. Put EVERY joint in the middle of its "
+                            "range (halfway between its two end stops; LeRobot's picture: huggingface.co/docs/lerobot/so101#calibration), "
+                            "hold it there and say 'ready'.")
+        out["next"] = "when the user says ready: calibrate_arm with step next"
+    elif phase == "ranges":
+        rows = {}
+        for m in re.finditer(r"(?m)^(\w+)\s+\|\s+(-?\d+)\s+\|\s+(-?\d+)\s+\|\s+(-?\d+)\s*$", _log_text(d, 6000)):
+            if m.group(1) != "NAME":
+                rows[m.group(1)] = int(m.group(4)) - int(m.group(2))
+        out["range_so_far_ticks"] = rows
+        out["too_small"] = [j for j, v in rows.items() if v < CAL_MIN_TICKS]
+        out["tell_user"] = (f"Now move each joint of the {who} slowly from one end stop to the other, one joint at a time"
+                            + (f" ({', '.join(rows)})" if rows else "") + ". The wrist roll is not needed: it turns fully. Say 'done' when every joint went end to end."
+                            + (f" Not far enough yet: {', '.join(out['too_small'])}." if out["too_small"] else ""))
+        out["next"] = "when the user says done: calibrate_arm with step next (it refuses while a joint has hardly moved)"
+    elif phase == "done":
+        out["saved_to"] = saved.group(1)
+        if s.get("backups"):
+            out["old_calibration_kept_as"] = [b for _, b in s["backups"]]
+        out["tell_user"] = f"The {who} is calibrated and saved as '{s['id']}'. It belongs to this arm's own board."
+        out["next"] = "setup_robot to see the next step (calibrate the other arm, then the first move)"
+    elif phase in ("failed", "stopped"):
+        for orig, b in s.get("backups") or []:
+            if not Path(orig).exists() and Path(b).exists():
+                Path(b).rename(orig)          # the old calibration is back
+        tail = [l for l in log.splitlines() if l.strip() and "|" not in l][-8:]
+        out["log_tail"] = tail
+        out["tell_user"] = "The calibration did not finish; nothing new was saved. Ask again to start over."
+    return out
+
+
+CAL_MIN_TICKS = 700      # about 60 degrees on a 4096-tick encoder: less means the joint was hardly moved
+
+
+def calibrate_arm(arm="follower", step="start", robot=None, follower_port=None, leader_port=None, force=False, side=None):
+    """Runs lerobot-calibrate as a job and answers its Enter prompts when the user says so. The arm's torque is off the
+    whole time: nothing moves by itself; the user moves it by hand."""
+    if arm not in ("follower", "leader"):
+        raise Refused("arm must be follower or leader")
+    cur = _cal.get("name") if running() and _job["run"] == f"robot/{_cal.get('name')}" else None
+    if step in ("status", "next"):
+        if not cur:
+            if _cal.get("name") and (ROBOT_JOBS / _cal["name"] / "session.json").exists():
+                return _cal_report(_cal["name"])
+            raise Refused("no calibration is running: call calibrate_arm with step start")
+        rep = _cal_report(cur)
+        if step == "status":
+            return rep
+        if rep["phase"] == "ranges" and rep.get("too_small") and not force:
+            return {**rep, "sent": False,
+                    "ask_user": f"These joints have hardly moved yet: {', '.join(rep['too_small'])}. Ask the user to move each of them "
+                                "from one end stop to the other, then call step next again."}
+        if rep["phase"] not in ("middle", "ranges"):
+            return rep
+        want = "Recording positions" if rep["phase"] == "middle" else "Calibration saved to"
+        _job["proc"].stdin.write(b"\n")
+        _job["proc"].stdin.flush()
+        for _ in range(40):
+            time.sleep(0.5)
+            if want in _log_text(ROBOT_JOBS / cur) or not running():
+                break
+        return _cal_report(cur)
+    if step != "start":
+        raise Refused("step must be start, next or status")
+    if running():
+        raise Refused(f"busy with {_job['kind']} '{_job['run']}': wait, or stop_job first")
+    plan = setup_robot(robot, follower_port, leader_port, side=side)
+    if "need" in plan:
+        return {"started": False, "need": plan["need"], "why": plan["why"]}
+    key = plan["robot"]
+    r = ROBOTS[key]
+    if r.get("factory_calibrated"):
+        return {"started": False, "note": f"the {r['name']} is calibrated at the factory: there is nothing to calibrate"}
+    if r["port_kind"] != "serial" or plan.get("two_arm"):
+        raise Refused(f"calibration in the chat works for arms on a USB serial board (SO-100/101, Koch); for the {r['name']} run the command from setup_robot")
+    if arm == "leader" and not r["leader"]:
+        raise Refused(f"the {r['name']} has no leader arm in LeRobot 0.7.1")
+    port = plan["follower_port"] if arm == "follower" else plan["leader_port"]
+    rid = plan["follower_id"] if arm == "follower" else plan["leader_id"]
+    if not port or not str(port).startswith("/dev/") or not rid:
+        return {"started": False, "do_first": [s for s in plan["steps"] if s["status"] == "todo"][:2],
+                "note": "I must know which board is the " + arm + " first."}
+    if arm == "follower":
+        args = robot_cli(key, port, rid, side=side)
+    else:
+        args = [f"--teleop.type={r['leader']}", f"--teleop.port={port}", f"--teleop.id={rid}"] + r["teleop_args"]
+    cmd = ["lerobot-calibrate", *args]
+    shown = " ".join(q(c) for c in cmd)
+    name = f"calibrate_{arm}_{key}_{time.strftime('%m%d_%H%M%S')}"
+    # An old file of this id is set aside (LeRobot would otherwise ask on a terminal); it comes back if this one is not finished.
+    cal_base = Path(os.environ.get("HF_LEROBOT_CALIBRATION", Path.home() / ".cache/huggingface/lerobot/calibration")).expanduser()
+    kind = "robots" if arm == "follower" else "teleoperators"
+    backups = []
+    for f in cal_base.glob(f"{kind}/*/{rid}.json"):
+        b = f.with_name(f"{rid}.json.before_{name}")
+        f.rename(b)
+        backups.append([str(f), str(b)])
+    d = ROBOT_JOBS / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "session.json").write_text(json.dumps({"name": name, "action": "calibrate", "arm": arm, "robot": key, "id": rid, "port": port, "backups": backups,
+                                                "command": shown, "created": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1))
+    lines = [f"export PATH={q(str(PY.parent))}:$PATH", f"echo 'ROBOT: calibrate {arm} starting'", shown, "echo EXIT_CODE=$?"]
+    start(f"robot/{name}", "robot:calibrate", "\n".join(lines) + "\n", stdin=True, env={"PYTHONUNBUFFERED": "1"})
+    _cal.clear()
+    _cal["name"] = name
+    answered = False
+    for _ in range(80):
+        time.sleep(0.5)
+        log = _log_text(d)
+        if not answered and "Press ENTER to use provided calibration file" in log:
+            _job["proc"].stdin.write(b"c\n")        # a file of this id exists: the user asked for a new calibration
+            _job["proc"].stdin.flush()
+            answered = True
+        if "Move the joints to the middle" in log or not running():
+            break
+    rep = _cal_report(name)
+    rep["command"] = shown
+    rep["note"] = ("The " + arm + "'s torque is now off: it is limp and moves freely by hand. Nothing moves by itself during calibration. "
+                   "stop_job cancels it (nothing is saved).")
+    return rep
 
 
 # --------------------------------------------------------------------------- http
@@ -1435,6 +1646,11 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/setup":
                 return setup_robot(b.get("robot"), b.get("follower_port"), b.get("leader_port"), b.get("robot_id"), b.get("leader_id"),
                                    b.get("cameras"), b.get("task"), b.get("episodes") or 20, b.get("dataset_name"), bool(b.get("new_arm")), b.get("side"), b.get("arms"))
+            if u.path == "/find_leader":
+                return find_leader(b.get("robot"), b.get("seconds"))
+            if u.path == "/calibrate":
+                return calibrate_arm(b.get("arm") or "follower", b.get("step") or "start", b.get("robot"), b.get("follower_port"),
+                                     b.get("leader_port"), bool(b.get("force")), b.get("side"))
             if u.path == "/robot_run":
                 return robot_run(b.get("action"), b.get("confirm_code"), b.get("robot"), b.get("follower_port"), b.get("leader_port"),
                                  b.get("robot_id"), b.get("leader_id"), b.get("cameras"), b.get("task"), b.get("episodes"),

@@ -9,8 +9,9 @@ You work ONLY through the `embodied-trainer` MCP tools. One tool call per step.
 
 **The arm moves only through `robot_run`, and only after the user confirms** with the one-time code
 it returns (see the robot-pipeline skill: two calls, the code must come from the user's own message).
-Everything else here only reads what is plugged in. Calibration and `sudo` commands are always for the
-USER to run in a terminal next to the arm.
+Everything else here only reads what is plugged in. `sudo` commands are always for the USER to run in a
+terminal. Calibration of an SO-100/101 or Koch arm is done here in the chat with `calibrate_arm` (below);
+the user moves the arm by hand, the agent only starts it and presses Enter for them when they say so.
 
 ## When the user plugs in a robot
 
@@ -33,7 +34,9 @@ USER to run in a terminal next to the arm.
 
 | User says | Do |
 |---|---|
-| "I unplugged the leader" / "which port is which" | `detect_hardware`. The port in `changes_since_last_look.ports_unplugged` is the LEADER. Ask them to plug it back in, then `setup_robot` with `leader_port` = that port. |
+| "which arm is the leader" / "which port is which" / step "Tell the two arms apart" is todo | Ask the user to move ONLY the leader arm (the one moved by hand) slowly and keep moving it, and to say when they are moving it. Then `find_leader`. It reads only. If `found` is false, show `ask_user` and try again. Then `setup_robot` again. |
+| "calibrate" / "calibrate my arm" / step "Calibrate the follower arm" or "Calibrate the leader arm" is todo (SO-100/101, Koch) | Follower first. Tell the user the arm goes limp (hold it or let it rest), then `calibrate_arm` with `arm` and `step: start`. Tell them `tell_user` in your words and WAIT. When they say "ready" (middle pose), `step: next`; show the new `tell_user` (move every joint end to end) and WAIT. When they say "done", `step: next`. If it returns `too_small`, ask them to move those joints more, then `next` again. When `phase` is done, do the leader the same way, then `setup_robot`. Never call `next` before the user says so. |
+| "I unplugged the leader" | `detect_hardware`. The port in `changes_since_last_look.ports_unplugged` is the LEADER. Ask them to plug it back in, then `setup_robot` with `leader_port` = that port. |
 | "check the motors" / "is it powered" / "do the motors answer" | `detect_hardware` with `probe: true` and `robot`. Report `probe.answering` per port and the `hint`. Say it only read the motors; nothing moved. |
 | "show me the cameras" / "which camera is which" | `detect_hardware` with `probe: true`. Describe the picture only if you can see it. Then `setup_robot` with `cameras` = {name: device} as the user names them. |
 | "I ran the CAN command" / "I added myself to dialout" / "done" | `setup_robot` again with the same arguments. Report what changed and the new next step. |
@@ -70,7 +73,7 @@ When a step is blocked, say exactly which item blocks it and how to clear it; ne
 
 ## Rules
 
-- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", the user runs that command before anything else.
+- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", calibrate it (`calibrate_arm`, or the user runs the command) before anything else.
 - Do not ask which robot it is. Leave `robot` out of `setup_robot` and `robot_run`: the tools find the robot from the boards and motors. Ask only if a tool returns `need`.
 - Always show the exact LeRobot command from the result (`command`) in a code block, before asking for the code, so the user sees what will run and can run it themselves.
 - Never invent the task sentence, episode count or camera: ask the user. Offer an example only as an example.

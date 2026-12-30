@@ -31,7 +31,9 @@ stage without being asked. Stop ONLY at the three kinds of points where a person
 `episodes`. Report the robot, ports, calibration ids and cameras in a few lines. If any step is
 `todo` that needs the user (calibration, sudo, plugging in, freeing a port), list those steps with
 their commands and STOP until the user says done; then call `setup_robot` again.
-Calibration is always done by the user: it is interactive.
+Two of those you guide here in the chat (SO-100/101, Koch): "Tell the two arms apart" with `find_leader`
+and calibration with `calibrate_arm`, exactly as the robot-setup skill says. The user's hands still do
+the work: wait for their "ready" / "done" before each `next`.
 
 **2. First move (once per session).** `robot_run` with `action: teleoperate`, `seconds: 30`. It does
 not move anything yet: it returns `what_will_move`, `command` and `safety`, and shows a 4-digit code on the computer's SCREEN (`code_shown_on_screen`); you do not see it. Only when no screen is reachable is `confirm_code` in the result.
@@ -98,7 +100,7 @@ When a step is blocked, say exactly which item blocks it and how to clear it; ne
 
 ## Rules
 
-- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", the user runs that command before anything else.
+- A saved calibration belongs to ONE physical arm. The tools name it after the arm's own USB board; never tell the user to reuse another arm's calibration (it made a new SO-101 drive into its stops). If `robot_run` or `robot_status` returns `do_first` "Calibrate this arm", calibrate it (`calibrate_arm`, or the user runs the command) before anything else.
 - If the user asks what they can say, for help, or for example prompts, show this list (no tool call needed):
   "My arm is connected. Set it up and tell me the next step." / "Show me the camera pictures." / "Do the first move with the leader arm." /
   "Record 20 episodes of: <task>." / "Check the dataset I just recorded." / "Train a policy on it." / "How is the training going?" /

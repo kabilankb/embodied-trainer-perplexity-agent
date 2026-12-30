@@ -86,6 +86,18 @@ const TOOLS = [
       episode:{ type:"integer", description:"with dataset: the episode (default the first)" },
       robot:{ type:"string", description:"only with dataset: the robot (so101, so100, rebot_dm, rebot_rs, openarm, yam)" },
       side:{ type:"string", enum:["left","right"], description:"OpenArm only" } } } },
+  { name:"find_leader", description:"Tells the follower and the leader arm apart when both boards look the same (SO-100/101, Koch): READS ONLY, nothing moves. Before calling, ask the user to move ONLY the leader arm (the one moved by hand) slowly, several joints, and to keep moving it; call when they say they are moving it. It watches for 'seconds' which board's motors move and remembers the answer for those two boards.",
+    inputSchema:{ type:"object", properties:{
+      robot:{ type:"string", description:"omit to use what is plugged in" },
+      seconds:{ type:"integer", description:"how long to watch (default 10)" } } } },
+  { name:"calibrate_arm", description:"Calibrates one arm (SO-100/101, Koch) here in the chat with lerobot-calibrate; the user moves the arm BY HAND, its torque is off and nothing moves by itself. step start: begins (tell the user first that the arm goes limp: hold it or let it rest); it returns phase 'middle' and tell_user. step next: ONLY after the user says they did what tell_user asked ('ready' after the middle pose, 'done' after moving every joint end to end); never call next on your own. step status: where it is and each joint's range so far. Always show tell_user to the user in your words. One arm at a time: follower first, then the leader. stop_job cancels (nothing saved).",
+    inputSchema:{ type:"object", properties:{
+      arm:{ type:"string", enum:["follower","leader"] },
+      step:{ type:"string", enum:["start","next","status"] },
+      robot:{ type:"string", description:"omit to use what is plugged in" },
+      follower_port:{ type:"string" }, leader_port:{ type:"string" },
+      force:{ type:"boolean", description:"next: finish even though a joint hardly moved (only if the user insists)" } },
+      required:["arm","step"] } },
   { name:"gpu_status", description:"GPU name and free memory, and whether a job is running.", inputSchema:{ type:"object", properties:{} } },
   { name:"stop_job", description:"CALL THIS FIRST AND AT ONCE when the user says stop, kill, halt, abort, freeze, enough, emergency or no while anything runs; do not check robot_status first. Stops the running job: training, evaluation, or an arm job (teleoperate, record, run_policy: the arm stops, a recording keeps the episodes already saved).", inputSchema:{ type:"object", properties:{} } },
 ];
@@ -117,6 +129,8 @@ async function call(name, a){
   if (name==="setup_robot") return api("POST","/setup", keep({ robot:a.robot, side:a.side, arms:a.arms, follower_port:a.follower_port, leader_port:a.leader_port, robot_id:a.robot_id,
     leader_id:a.leader_id, cameras:a.cameras, task:a.task, episodes:a.episodes, dataset_name:a.dataset_name, new_arm:a.new_arm }), 180000);
   if (name==="stop_job") return api("POST","/stop",{});
+  if (name==="find_leader") return api("POST","/find_leader", keep({ robot:a.robot, seconds:a.seconds }), 180000);
+  if (name==="calibrate_arm") return api("POST","/calibrate", keep({ arm:a.arm, step:a.step, robot:a.robot, follower_port:a.follower_port, leader_port:a.leader_port, force:a.force }), 120000);
   return { error:"unknown tool "+name };
 }
 
@@ -125,6 +139,8 @@ const PROMPTS = [
   ["setup_my_arm", "Set up my arm", "My arm is connected. Set it up and tell me the next step."],
   ["whats_connected", "What is connected", "What is connected to this computer?"],
   ["show_cameras", "Show the cameras", "Show me the camera pictures."],
+  ["find_leader", "Which arm is the leader", "Find which arm is the leader. I am moving it now."],
+  ["calibrate", "Calibrate my arm", "Calibrate my arm here in the chat."],
   ["first_move", "First move with the leader", "Do the first move with the leader arm."],
   ["record", "Record demonstrations", "Record {episodes} episodes of: {task}", [["task","What the arm should do, in one sentence",true],["episodes","How many episodes (20 for a first try, 50 for a good policy)",false]]],
   ["recording_status", "How is the recording going", "How is the recording going?"],

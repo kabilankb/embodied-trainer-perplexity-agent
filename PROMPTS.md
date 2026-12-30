@@ -6,6 +6,8 @@ the agent finds it from the boards and motors that are plugged in, and finds the
 ## Set up
 - My arm is connected. Set it up and tell me the next step.
 - What is connected to this computer?
+- Find which arm is the leader. I am moving it now.
+- Calibrate the follower. (then: "ready", "done"; then "Now calibrate the leader.")
 - Show me the camera pictures.
 
 ## First move
