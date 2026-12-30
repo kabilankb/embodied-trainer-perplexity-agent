@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Embodied Perplexity Agent: one-page brief</title>
+<style>
+@page{size:Letter;margin:0.4in 0.5in}
+*{box-sizing:border-box}
+body{margin:0;font:8.4pt/1.31 "Helvetica Neue",Arial,sans-serif;color:#141a2b}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #3b4fd8;padding-bottom:6px;margin-bottom:8px}
+h1{font-size:19pt;margin:0;letter-spacing:-.01em}
+.tag{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#2f3fae;font-weight:700;margin:0 0 2px}
+.meta{text-align:right;font-size:8.2pt;color:#556079;line-height:1.35}
+.lede{font-size:10.3pt;margin:0 0 8px}
+h2{font-size:9.8pt;margin:7px 0 3px;color:#2f3fae;text-transform:uppercase;letter-spacing:.06em}
+p{margin:0 0 5px}
+ul{margin:2px 0 4px;padding-left:15px}li{margin:0 0 2px}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:17px}
+table{width:100%;border-collapse:collapse;font-size:8.2pt;margin:3px 0 4px}
+th,td{border-bottom:1px solid #d8dcea;padding:2.4px 5px;text-align:left;vertical-align:top}
+th{background:#eceffb;font-weight:700}td.n,th.n{text-align:right}
+.flow{background:#f2f4fc;border:1px solid #d8dcea;border-radius:5px;padding:6px 8px;font:8.1pt/1.4 Menlo,Consolas,monospace;margin:3px 0 5px}
+.foot{margin-top:7px;padding-top:5px;border-top:1px solid #d8dcea;font-size:7.8pt;color:#556079}
+b{color:#101a3d}
+</style></head><body>
+<div class="top"><div><p class="tag">Build with Perplexity · one-page brief</p><h1>Embodied Perplexity Agent</h1></div>
+<div class="meta">Kabilan KB<br>github.com/kabilankb/embodied-trainer-perplexity-agent<br>kabilankb.github.io/embodied-trainer-perplexity-agent<br>Apache License 2.0</div></div>
+<p class="lede"><b>Plug in a robot arm and talk to it.</b> Embodied Perplexity Agent turns Perplexity Portable Computer into a robot-learning assistant for any arm: it finds the robot that is plugged in, sets it up, teleoperates it, records demonstrations, trains a LeRobot policy, checks it in simulation and runs it on the arm. Qwen 27B, the robot software and the training all run on one Dell Pro Max with GB10. The arm moves only after the user types a code shown on the screen.</p>
+<div class="cols"><div>
+<h2>What it is and what it does</h2>
+<p>A Perplexity plugin (one main skill, one skill per robot family, 9 in all) and a local MCP server with 19 tools that wraps LeRobot 0.7.1. The local model picks a tool; plain code does the work.</p>
+<table><tr><th>You say</th><th>What happens</th></tr>
+<tr><td>My arm is connected. Set it up.</td><td>Finds the boards and pings the motors (reads only), names the robot without being told, plans ports, calibration and cameras</td></tr>
+<tr><td>Find which arm is the leader</td><td>Watches which board moves while you move the leader by hand</td></tr>
+<tr><td>Calibrate my arm</td><td>Runs the calibration in the chat; you move the arm, it presses Enter when you say "ready" / "done"</td></tr>
+<tr><td>Do the first move</td><td>Shows what will move; a code appears on the screen; "go 1234" starts teleoperation</td></tr>
+<tr><td>Record 50 episodes of: put the marker in the cup</td><td>Records a LeRobot dataset with the leader arm</td></tr>
+<tr><td>Train a policy on it</td><td>Checks the data, picks ACT or SmolVLA for the GPU, trains, tests on held-out episodes</td></tr>
+<tr><td>Run it on the arm</td><td>Replays the policy in simulation first; a failed check blocks the run</td></tr>
+<tr><td>Stop</td><td>Stops the arm at once</td></tr></table>
+<h2>The problem and who it is for</h2>
+<p>Teaching a robot arm a task by imitation takes a dozen tools and a lot of small knowledge: which port is which arm, whether this arm needs calibrating, which LeRobot flags, how many demonstrations, which policy fits the GPU, whether a trained policy is safe to run. Every robot family has its own quirks.</p>
+<p>It is for <b>students, makers and small labs</b> with an open arm (SO-101, Koch, OMX, reBot, OpenArm, YAM) and a capable workstation but no robot-learning engineer. Data, policies and the robot stay on their own desk.</p>
+<h2>Results (30 Dec 2026)</h2>
+<table><tr><th>Real arm</th><th>Through the agent</th><th>Result</th></tr>
+<tr><td>ROBOTIS OMX</td><td>found (6/6 motors each arm), teleop</td><td>3 sessions ran 60 s at ~60 Hz; a 4th stopped at 48 s (motor read timeout)</td></tr>
+<tr><td>SO-101 (LeRobot)</td><td>found without naming it, teleop</td><td>2 sessions × 60 s at ~60 Hz, ended cleanly</td></tr></table>
+<p>Training: ACT runs at 13.6 steps/s on the GB10 <b>beside</b> Qwen 27B. A full ACT run (20,000 steps, laptop) on an SO-101 dataset: held-out actions off by 8.2% of joint range, 0.35× the error of standing still (open-loop, not a success rate).</p>
+</div><div>
+<h2>Technical overview</h2>
+<div class="flow">You → Perplexity Portable Computer (local)<br>&nbsp;⇄ Qwen 3.8 27B on vLLM, 127.0.0.1<br>&nbsp;→ MCP server (19 tools) + 9 skills<br>&nbsp;→ trainer server, 127.0.0.1:5581<br>&nbsp;→ LeRobot: motors, cameras, training</div>
+<ul>
+<li><b>Harness:</b> Portable Computer gives the chat, local model serving, skills, the MCP client and approvals. The model plans and explains; it never writes a LeRobot command itself.</li>
+<li><b>Any embodiment:</b> reads the robot from the hardware or a LeRobot dataset (arms, joints, grippers, cameras); one or two arms; no per-robot config.</li>
+<li><b>Safety by design:</b> the confirm code is shown on the screen, never in the chat, so the model cannot start the arm by itself; 3 wrong codes cancel. "Stop" is the first tool called. Each calibration is tied to the arm's own USB board (a reused calibration once drove a new SO-101 into its stops; the agent now refuses that). Policies are replayed in simulation (range, jumps, speed, URDF limits, collisions) before they drive an arm.</li>
+<li><b>One GPU, two jobs:</b> Qwen 27B and LeRobot training share the GB10's 128 GB unified memory.</li>
+</ul>
+<h2>What runs off-device</h2>
+<p><b>Nothing during use.</b> No outside model or API; sessions show 0.00 credits. The server listens on 127.0.0.1 only. Public datasets and base weights are downloaded from Hugging Face only when the user names them; nothing is uploaded.</p>
+<h2>The Dell system</h2>
+<table>
+<tr><td>System</td><td>Dell Pro Max with GB10 (FCM1253)</td></tr>
+<tr><td>Chip / memory</td><td>NVIDIA GB10 Grace Blackwell, 20 Arm cores, 128 GB unified</td></tr>
+<tr><td>Storage / OS</td><td>4 TB NVMe, Ubuntu 24.04.5, driver 580.196</td></tr>
+<tr><td>Software</td><td>Perplexity 26.12.1, vLLM, LeRobot 0.7.1, PyTorch</td></tr></table>
+<h2>Limits</h2>
+<p>Real arms so far: OMX and SO-101, setup and teleoperation. Recording, training and the simulation check are tested on datasets, not yet end to end on these arms. Evaluation is open-loop replay, not a success rate. Calibration from the chat is new and not yet run on a real arm.</p>
+</div></div>
+<p class="foot">Independent community project; not an official product of Dell Technologies, NVIDIA or Perplexity. Product names belong to their owners.</p>
+</body></html>

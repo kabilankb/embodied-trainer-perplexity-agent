@@ -185,7 +185,7 @@ Private datasets need `hf auth login` on the machine.
 - Trains ACT and SmolVLA. Larger VLAs and the world action models are listed with estimated memory but not trained from the agent.
 - Evaluation is open-loop replay of held-out episodes. It is not a success rate; that needs the real robot.
 - Measured on the user's own datasets only so far.
-- Real arms so far: a ROBOTIS OMX pair (setup and teleoperation through the agent). The SO-101, Koch, reBot, OpenArm and YAM paths are tested without the arm attached (plans, command parsing, the confirm gate).
+- Real arms so far: a ROBOTIS OMX pair and an SO-101 (setup and teleoperation through the agent). The Koch, reBot, OpenArm and YAM paths are tested without the arm attached (plans, command parsing, the confirm gate).
 - Perplexity does not show the MCP prompt list in this version; ask the agent "what can I say?" or see PROMPTS.md.
 
 ## License
